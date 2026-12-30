@@ -13,8 +13,10 @@
 
 Порядок работы:
 
-1. Прочитай этот файл и все документы выше.
-2. Следуй [RULES.md](RULES.md).
-3. Сверяй решение с [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) и [DESIGN.md](DESIGN.md).
-4. Бери текущую работу из [TASKS.md](TASKS.md).
-5. Учитывай контекст из [MEMORY.md](MEMORY.md). После значимых решений, багов и изменений обновляй его.
+1. Перед каждым действием прочитай [RULES.md](RULES.md).
+2. Прочитай этот файл и все документы выше.
+3. Следуй [RULES.md](RULES.md).
+4. Сверяй решение с [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) и [DESIGN.md](DESIGN.md).
+5. Бери текущую работу из [TASKS.md](TASKS.md).
+6. Учитывай контекст из [MEMORY.md](MEMORY.md).
+7. После каждого действия актуализируй все доки в `docs/`. Делай это постоянно, без напоминаний.

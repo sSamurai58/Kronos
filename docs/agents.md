@@ -22,3 +22,4 @@
 6. Учитывай контекст из [MEMORY.md](MEMORY.md).
 7. После каждого действия актуализируй все доки в `docs/`. Делай это постоянно, без напоминаний.
 8. При работе с вёрсткой приложения используй скилл [unslop](../.cursor/skills/unslop/SKILL.md).
+9. При работе с взаимодействиями интерфейса используй справочник [Open UI](https://github.com/21ar/open-ui). Указатель: `.cursor/open-ui/index.json`, поиск: `python3 .cursor/open-ui/lookup.py app <имя>` или `python3 .cursor/open-ui/lookup.py entry <код>`. Гайд и запись бери из репозитория Open UI. Чужие экраны и ассеты не копируй.

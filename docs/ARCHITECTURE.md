@@ -23,6 +23,7 @@ Kronos — кроссплатформенное приложение для уч
 ```
 kronos/
 ├── .cursor/skills/unslop/  скилл вёрстки unslop
+├── .cursor/open-ui/        указатель справочника Open UI
 ├── docs/                   документы проекта
 ├── AGENTS.md               инструкции для агентов
 └── README.md               описание репозитория

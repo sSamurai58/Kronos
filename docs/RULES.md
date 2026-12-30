@@ -13,7 +13,7 @@
 
 ## 2. Библиотеки
 
-Только из стека: React Native, JavaScript / TypeScript, React. Новые — после согласования.
+Только из стека: React Native, JavaScript / TypeScript, React, Tailwind CSS, Supabase. Новые — после согласования.
 
 ## 3. Обработка ошибок
 

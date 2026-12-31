@@ -9,30 +9,21 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="stage">
-    <div class="phone" id="phone">
-      <div class="status">
-        <span>9:41</span>
-        <span class="status-right" aria-hidden="true">
-          <span class="signal"></span>
-          <span class="battery"></span>
-        </span>
-      </div>
-      <div class="viewport" id="viewport"></div>
-      <div id="tabbar" hidden></div>
-      <div id="logout-layer" hidden></div>
-      <div class="sheet-layer" id="sheet" hidden>
-        <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="block-name">
-          <p class="block-name" id="block-name"></p>
-          <label class="sr" for="comment">Что поменять</label>
-          <textarea id="comment" rows="4" placeholder="Что поменять в этом блоке"></textarea>
-          <div class="sheet-actions">
-            <button type="button" id="save-comment" class="primary">Сохранить</button>
-            <button type="button" id="open-block" class="ghost" hidden>Открыть</button>
-            <button type="button" id="close-sheet" class="ghost">Закрыть</button>
-          </div>
-          <p class="saved" id="saved-comment" hidden aria-live="polite"></p>
+  <main class="app" id="phone">
+    <div class="viewport" id="viewport"></div>
+    <div id="tabbar" hidden></div>
+    <div id="logout-layer" hidden></div>
+    <div class="sheet-layer" id="sheet" hidden>
+      <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="block-name">
+        <p class="block-name" id="block-name"></p>
+        <label class="sr" for="comment">Что поменять</label>
+        <textarea id="comment" rows="4" placeholder="Что поменять в этом блоке"></textarea>
+        <div class="sheet-actions">
+          <button type="button" id="save-comment" class="primary">Сохранить</button>
+          <button type="button" id="open-block" class="ghost" hidden>Открыть</button>
+          <button type="button" id="close-sheet" class="ghost">Закрыть</button>
         </div>
+        <p class="saved" id="saved-comment" hidden aria-live="polite"></p>
       </div>
     </div>
   </main>

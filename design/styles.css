@@ -119,18 +119,6 @@ textarea:focus-visible {
   position: relative;
   width: 100%;
   border-radius: 20px;
-  outline: 1px solid transparent;
-  cursor: pointer;
-}
-
-.block.is-selected {
-  outline-color: var(--text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .block:hover {
-    outline-color: var(--line);
-  }
 }
 
 .brand {
@@ -534,16 +522,6 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
   border-radius: 20px;
 }
 
-.sheet-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: rgba(0, 0, 0, 0.28);
-  display: flex;
-  align-items: flex-end;
-  padding: 12px;
-}
-
 #logout-layer {
   position: absolute;
   inset: 0;
@@ -558,7 +536,6 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
 
 #logout-layer .sheet { width: 100%; }
 
-.sheet-card,
 #logout-layer .sheet {
   width: 100%;
   padding: 16px;
@@ -571,31 +548,6 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
 @keyframes sheet-in {
   from { transform: translateY(16px); opacity: 0; }
   to { transform: none; opacity: 1; }
-}
-
-.sheet-card textarea {
-  width: 100%;
-  margin: 8px 0;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  resize: vertical;
-  font-size: 16px;
-}
-
-.sheet-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.block-name { font-weight: 600; margin-bottom: 4px; }
-
-.saved {
-  margin-top: 12px;
-  color: var(--secondary);
-  font-size: 13px;
 }
 
 .sr {
@@ -614,7 +566,6 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
   .auth-btn:active, .primary:active, .ghost:active, .danger:active, .row-card:active, .settings-link:active, .theme:active, .nav-item:active, .period button:active, .check:active {
     transform: none;
   }
-  .sheet-card,
   #logout-layer .sheet {
     animation: none;
   }

@@ -71,10 +71,7 @@ const state = {
   period: "День",
   theme: "Как в системе",
   logout: false,
-  selected: null,
-  openTo: "",
   checks: Object.fromEntries(demoHabits.map(([id, , , on]) => [id, on])),
-  comments: loadComments(),
 };
 
 const startScreen = new URLSearchParams(location.search).get("screen");
@@ -82,32 +79,7 @@ if (screens[startScreen]) state.screen = startScreen;
 
 const viewport = document.getElementById("viewport");
 const logoutLayer = document.getElementById("logout-layer");
-const sheet = document.getElementById("sheet");
-const blockName = document.getElementById("block-name");
-const commentInput = document.getElementById("comment");
-const openBlock = document.getElementById("open-block");
-const savedComment = document.getElementById("saved-comment");
 const root = document.documentElement;
-
-function loadComments() {
-  try {
-    const raw = localStorage.getItem("kronos-design-comments");
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-  } catch (error) {
-    console.error(error);
-    return {};
-  }
-}
-
-function saveComments() {
-  try {
-    localStorage.setItem("kronos-design-comments", JSON.stringify(state.comments));
-  } catch (error) {
-    console.error(error);
-  }
-}
 
 function block(id, title, html, open) {
   const target = open ? ` data-open="${open}"` : "";
@@ -343,125 +315,58 @@ function render() {
     logoutLayer.hidden = true;
     logoutLayer.innerHTML = "";
   }
-  if (state.selected) {
-    const selected = document.querySelector(`[data-block="${state.selected}"]`);
-    if (selected) selected.classList.add("is-selected");
-  }
-}
-
-function commentKey(blockId) {
-  return `${state.screen}:${blockId}`;
-}
-
-function showSaved(blockId) {
-  const text = state.comments[commentKey(blockId)];
-  if (!text) {
-    savedComment.hidden = true;
-    savedComment.textContent = "";
-    return;
-  }
-  savedComment.hidden = false;
-  savedComment.textContent = text;
-}
-
-function selectBlock(node, openTo) {
-  state.selected = node.dataset.block;
-  state.openTo = openTo || node.dataset.open || "";
-  document.querySelectorAll(".block").forEach((item) => item.classList.toggle("is-selected", item === node));
-  sheet.hidden = false;
-  blockName.textContent = node.dataset.title;
-  commentInput.value = "";
-  openBlock.hidden = !state.openTo;
-  openBlock.textContent = state.openTo ? `Открыть: ${screens[state.openTo]}` : "Открыть";
-  showSaved(state.selected);
-  commentInput.focus();
-}
-
-function closeSheet() {
-  state.selected = null;
-  state.openTo = "";
-  sheet.hidden = true;
-  document.querySelectorAll(".block").forEach((item) => item.classList.remove("is-selected"));
 }
 
 function go(screen) {
   if (!screens[screen]) return;
   state.screen = screen;
   state.logout = false;
-  closeSheet();
   render();
 }
 
-document.getElementById("save-comment").addEventListener("click", () => {
-  const text = commentInput.value.trim();
-  if (!state.selected || !text) return;
-  state.comments[commentKey(state.selected)] = text;
-  saveComments();
-  commentInput.value = "";
-  showSaved(state.selected);
-});
-
-openBlock.addEventListener("click", () => {
-  if (state.openTo) go(state.openTo);
-});
-
-document.getElementById("close-sheet").addEventListener("click", closeSheet);
-
-sheet.addEventListener("click", (event) => {
-  if (event.target === sheet) closeSheet();
-});
-
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !sheet.hidden) closeSheet();
+  if (event.key === "Escape" && state.logout) {
+    state.logout = false;
+    render();
+  }
 });
 
 document.getElementById("phone").addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (target.closest("#sheet")) return;
 
-  const node = target.closest(".block");
-  if (!node) return;
-
-  event.preventDefault();
-  const goTarget = target.closest("[data-go]");
   const period = target.closest("[data-period]");
   const theme = target.closest("[data-theme-choice]");
   const check = target.closest("[data-check]");
+  const goTarget = target.closest("[data-go]");
 
-  if (period) state.period = period.dataset.period;
-  if (theme) state.theme = theme.dataset.themeChoice;
+  if (period) {
+    state.period = period.dataset.period;
+    render();
+    return;
+  }
+  if (theme) {
+    state.theme = theme.dataset.themeChoice;
+    render();
+    return;
+  }
   if (check) {
     const key = check.dataset.check;
     state.checks[key] = !state.checks[key];
-  }
-  if (target.closest("[data-logout]") || target.closest("[data-logout-cancel]")) {
-    state.logout = Boolean(target.closest("[data-logout]"));
     render();
-    const logoutBlock = document.querySelector('[data-block="settings-logout"]');
-    if (state.logout) closeSheet();
-    else if (logoutBlock) selectBlock(logoutBlock, "");
     return;
   }
-  if (node.dataset.block === "settings-logout-confirm") {
-    if (goTarget && goTarget.dataset.go === "auth") go("auth");
-    return;
-  }
-
-  const openTo = goTarget ? goTarget.dataset.go : node.dataset.open || "";
-  if (period || theme || check) {
-    const selectedId = node.dataset.block;
-    const title = node.dataset.title;
+  if (target.closest("[data-logout]")) {
+    state.logout = true;
     render();
-    const refreshed = document.querySelector(`[data-block="${selectedId}"]`);
-    if (refreshed) {
-      refreshed.dataset.title = title;
-      selectBlock(refreshed, openTo);
-    }
     return;
   }
-
-  selectBlock(node, openTo);
+  if (target.closest("[data-logout-cancel]")) {
+    state.logout = false;
+    render();
+    return;
+  }
+  if (goTarget) go(goTarget.dataset.go);
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {

@@ -29,6 +29,23 @@ const themes = [
   "Тихий Хром",
 ];
 
+const palettes = {
+  "Neural Network": { bg: "#0F172A", card: "#162033", raised: "#1C2940", text: "#FFFFFF", secondary: "#C7D2FE", muted: "#94A3B8", accent: "#6366F1", accentText: "#FFFFFF", scheme: "dark" },
+  "Неоновый спектр": { bg: "#0B070A", card: "#161016", raised: "#221820", text: "#F5F7FF", secondary: "#AEB6C2", muted: "#8B93A0", accent: "#3D5AFE", accentText: "#FFFFFF", scheme: "dark" },
+  "Синий сигнал": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#E8ECEF", text: "#000000", secondary: "#001B4A", muted: "#4B5563", accent: "#0067F4", accentText: "#FFFFFF", scheme: "light" },
+  "Малиновый импульс": { bg: "#FAFAFA", card: "#FFFFFF", raised: "#E4E4E4", text: "#000000", secondary: "#141414", muted: "#525252", accent: "#FF2C5F", accentText: "#FFFFFF", scheme: "light" },
+  "Изумруд": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#E7F6F1", text: "#171717", secondary: "#4E525B", muted: "#5C616A", accent: "#02BC73", accentText: "#042F2E", scheme: "light" },
+  "Фиолетовый разряд": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#EFF0F5", text: "#000000", secondary: "#120C26", muted: "#525252", accent: "#6027FF", accentText: "#FFFFFF", scheme: "light" },
+  "Янтарь": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#F4F4F4", text: "#141414", secondary: "#3F3F46", muted: "#6B6B6B", accent: "#FFC90F", accentText: "#141414", scheme: "light" },
+  "Голубой циан": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#EBF0F3", text: "#003F54", secondary: "#0F4C63", muted: "#4B6B78", accent: "#00D0FF", accentText: "#003040", scheme: "light" },
+  "Оранжевый": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#F6F1F4", text: "#35202F", secondary: "#5C4252", muted: "#6F5A66", accent: "#FF5910", accentText: "#FFFFFF", scheme: "light" },
+  "Песочный": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#F6F1EA", text: "#161616", secondary: "#515151", muted: "#6B6B6B", accent: "#ECCEAA", accentText: "#161616", scheme: "light" },
+  "Алый": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#F4F4F4", text: "#141414", secondary: "#3F3F46", muted: "#6B6B6B", accent: "#FE2C2B", accentText: "#FFFFFF", scheme: "light" },
+  "Графит": { bg: "#FFFFFF", card: "#FFFFFF", raised: "#F2F2F2", text: "#000000", secondary: "#313131", muted: "#5C5C5C", accent: "#313131", accentText: "#FFFFFF", scheme: "light" },
+  "ALONE": { bg: "#0E2931", card: "#12484C", raised: "#2B7574", text: "#E2E2E0", secondary: "#D5D5D2", muted: "#B7C4C3", accent: "#861211", accentText: "#FFFFFF", scheme: "dark" },
+  "Красная дюна": { bg: "#ECE7D5", card: "#F4F0E4", raised: "#E2DCC8", text: "#30292A", secondary: "#806055", muted: "#837D75", accent: "#A33633", accentText: "#FFFFFF", scheme: "light" },
+};
+
 const state = {
   screen: "auth",
   period: "День",
@@ -46,6 +63,7 @@ const blockName = document.getElementById("block-name");
 const commentInput = document.getElementById("comment");
 const openBlock = document.getElementById("open-block");
 const savedComment = document.getElementById("saved-comment");
+const root = document.documentElement;
 
 function loadComments() {
   try {
@@ -80,14 +98,14 @@ function nav(active) {
     ["habits", "Привычки"],
     ["settings", "Настройки"],
   ];
-  return `<nav class="nav block" data-block="nav" data-title="Нижнее меню">${items
-    .map(([id, label]) => `<button type="button" class="nav-item${id === active ? " is-active" : ""}" data-go="${id}">${label}</button>`)
+  return `<nav class="nav block" data-block="nav" data-title="Нижнее меню" aria-label="Разделы">${items
+    .map(([id, label]) => `<button type="button" class="nav-item${id === active ? " is-active" : ""}" data-go="${id}"${id === active ? ' aria-current="page"' : ""}>${label}</button>`)
     .join("")}</nav>`;
 }
 
 function periodBar() {
-  return `<div class="period">${periods
-    .map((period) => `<button type="button" data-period="${period}" class="${period === state.period ? "is-active" : ""}">${period}</button>`)
+  return `<div class="period" role="group" aria-label="Период статистики">${periods
+    .map((period) => `<button type="button" data-period="${period}" class="${period === state.period ? "is-active" : ""}" aria-pressed="${period === state.period}">${period}</button>`)
     .join("")}</div>`;
 }
 
@@ -111,7 +129,7 @@ function renderAuth() {
 function renderHome() {
   return `<div class="screen">
     ${block("home-profile", "Профиль", `<div class="profile">
-      <div class="avatar">А</div>
+      <div class="avatar" aria-hidden="true">А</div>
       <div class="grow">
         <strong>Алексей</strong>
         <p class="meta">Уровень 1 · 0 exp</p>
@@ -130,9 +148,7 @@ function renderFinance() {
     ${block("finance-title", "Заголовок финансов", `<h2 class="section-title">Финансы</h2>`)}
     ${block("finance-period", "Период статистики", periodBar())}
     ${block("finance-stats", "Статистика финансов", `<div class="card"><p class="meta">Итог за период</p><p class="stat">—</p><p class="meta">Расходы, доходы и категории</p></div>`)}
-    ${block("finance-list", "Список операций", `<div class="card list">
-      <div class="row"><span class="dot"></span><span class="grow">Операций пока нет</span></div>
-    </div>`)}
+    ${block("finance-list", "Список операций", `<div class="card empty"><p>Операций пока нет</p><p class="meta">Здесь появятся расходы и доходы</p></div>`)}
   </div>`;
 }
 
@@ -141,11 +157,11 @@ function renderHabits() {
     ${block("habits-title", "Заголовок привычек", `<h2 class="section-title">Привычки</h2>`)}
     ${block("habits-want", "Хочу", `<div class="card">
       <p class="meta">Хочу</p>
-      <button type="button" class="check${state.checks.want ? " is-on" : ""}" data-check="want"><span class="box"></span><span>Привычка не добавлена</span></button>
+      <button type="button" class="check${state.checks.want ? " is-on" : ""}" data-check="want" aria-pressed="${Boolean(state.checks.want)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
     </div>`)}
     ${block("habits-avoid", "Не хочу", `<div class="card">
       <p class="meta">Не хочу</p>
-      <button type="button" class="check${state.checks.avoid ? " is-on" : ""}" data-check="avoid"><span class="box"></span><span>Привычка не добавлена</span></button>
+      <button type="button" class="check${state.checks.avoid ? " is-on" : ""}" data-check="avoid" aria-pressed="${Boolean(state.checks.avoid)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
     </div>`)}
     ${block("habits-period", "Период статистики", periodBar())}
     ${block("habits-stats", "Статистика привычек", `<div class="card"><p class="meta">Выполнение за период</p><p class="stat">—</p></div>`)}
@@ -156,7 +172,7 @@ function renderSport() {
   return `<div class="screen">
     ${block("sport-title", "Заголовок спорта", `<h2 class="section-title">Спорт</h2>`)}
     ${block("sport-level", "Уровень и exp", `<div class="card"><p class="meta">Уровень 1</p><p class="stat">0 exp</p><div class="level-rule" aria-hidden="true"><span></span></div></div>`)}
-    ${block("sport-workout", "Ежедневная тренировка", `<div class="card"><p class="meta">Сегодня</p><p>Тренировка не отмечена</p></div>`)}
+    ${block("sport-workout", "Ежедневная тренировка", `<div class="card empty"><p class="meta">Сегодня</p><p>Тренировка не отмечена</p></div>`)}
     ${block("sport-manual", "Отметка вне приложения", `<div class="card"><p class="meta">Вне приложения</p><p>Упражнение, подходы, повторения</p></div>`)}
     ${block("sport-period", "Период статистики", periodBar())}
     ${block("sport-stats", "Статистика спорта", `<div class="card"><p class="meta">За период</p><p class="stat">—</p></div>`)}
@@ -166,8 +182,8 @@ function renderSport() {
 
 function renderSettings() {
   const logout = state.logout
-    ? `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода">
-        <p>Выйти из аккаунта?</p>
+    ? `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода" role="dialog" aria-labelledby="logout-title">
+        <p id="logout-title">Выйти из аккаунта?</p>
         <div class="stack" style="margin-top:12px">
           <button type="button" class="danger" data-go="auth">Выйти</button>
           <button type="button" class="ghost" data-logout-cancel>Отмена</button>
@@ -177,7 +193,7 @@ function renderSettings() {
   return `<div class="screen">
     ${block("settings-title", "Заголовок настроек", `<h2 class="section-title">Настройки</h2>`)}
     ${block("settings-theme", "Выбор темы", `<div class="theme-list">${themes
-      .map((theme) => `<button type="button" class="theme${theme === state.theme ? " is-active" : ""}" data-theme-choice="${theme}"><span>${theme}</span><span class="meta">${theme === state.theme ? "Выбрана" : ""}</span></button>`)
+      .map((theme) => `<button type="button" class="theme${theme === state.theme ? " is-active" : ""}" data-theme-choice="${theme}" aria-pressed="${theme === state.theme}"><span>${theme}</span><span class="meta">${theme === state.theme ? "Выбрана" : ""}</span></button>`)
       .join("")}</div>`)}
     ${block("settings-logout", "Выход", `<button type="button" class="danger" data-logout>Выйти</button>`)}
     ${logout}
@@ -193,16 +209,44 @@ const renderers = {
   settings: renderSettings,
 };
 
+function clearPalette() {
+  ["--bg", "--card", "--raised", "--text", "--secondary", "--muted", "--line", "--accent", "--accent-text", "--focus", "--stage"].forEach((name) => {
+    root.style.removeProperty(name);
+  });
+}
+
 function applyTheme() {
+  clearPalette();
+  const palette = palettes[state.theme];
+  if (palette) {
+    root.dataset.theme = palette.scheme;
+    root.style.setProperty("--bg", palette.bg);
+    root.style.setProperty("--card", palette.card);
+    root.style.setProperty("--raised", palette.raised);
+    root.style.setProperty("--text", palette.text);
+    root.style.setProperty("--secondary", palette.secondary);
+    root.style.setProperty("--muted", palette.muted);
+    root.style.setProperty("--line", palette.scheme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(23,23,23,0.1)");
+    root.style.setProperty("--accent", palette.accent);
+    root.style.setProperty("--accent-text", palette.accentText);
+    root.style.setProperty("--focus", palette.accent);
+    root.style.setProperty("--stage", palette.scheme === "dark" ? "#0a0a0a" : "#111111");
+    root.style.colorScheme = palette.scheme;
+    return;
+  }
   if (state.theme === "Светлая") {
-    document.documentElement.dataset.theme = "light";
+    root.dataset.theme = "light";
     return;
   }
   if (state.theme === "Тёмная") {
-    document.documentElement.dataset.theme = "dark";
+    root.dataset.theme = "dark";
     return;
   }
-  document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (state.theme === "Тихий Хром" || state.theme === "Как в системе") {
+    root.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return;
+  }
+  root.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function render() {
@@ -290,6 +334,10 @@ sheet.addEventListener("click", (event) => {
   if (event.target === sheet) closeSheet();
 });
 
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !sheet.hidden) closeSheet();
+});
+
 document.getElementById("phone").addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
@@ -305,9 +353,7 @@ document.getElementById("phone").addEventListener("click", (event) => {
   const check = target.closest("[data-check]");
 
   if (period) state.period = period.dataset.period;
-  if (theme) {
-    state.theme = theme.dataset.themeChoice;
-  }
+  if (theme) state.theme = theme.dataset.themeChoice;
   if (check) {
     const key = check.dataset.check;
     state.checks[key] = !state.checks[key];
@@ -332,7 +378,7 @@ document.getElementById("phone").addEventListener("click", (event) => {
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (state.theme === "Как в системе") applyTheme();
+  if (state.theme === "Как в системе" || state.theme === "Тихий Хром") applyTheme();
 });
 
 applyTheme();

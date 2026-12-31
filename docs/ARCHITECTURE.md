@@ -29,3 +29,5 @@ kronos/
 ├── AGENTS.md               инструкции для агентов
 └── README.md               описание репозитория
 ```
+
+Скилл Frontend Design берётся из `https://github.com/AkyRayy/Frontend-Design-SKILLS-for-AI`. В репозиторий он не копируется. Для вёрстки действуют только правила из DESIGN.

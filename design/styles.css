@@ -279,6 +279,8 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
   line-height: 1.05;
 }
 
+.card.profile strong { font-size: 20px; }
+
 .icon-tile {
   width: 48px;
   height: 48px;
@@ -365,7 +367,7 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
 
 .level-rule span {
   display: block;
-  width: 0;
+  width: 40%;
   height: 8px;
   background: var(--accent);
   border-radius: 4px;
@@ -459,6 +461,11 @@ html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
 }
 
 .row:last-child, .check:last-child { border-bottom: 0; }
+
+.row strong { display: block; font-size: 16px; font-weight: 600; }
+.row .meta { display: block; margin-top: 2px; }
+.sum { font-variant-numeric: tabular-nums; font-weight: 600; }
+.sum.is-in { color: var(--success); }
 
 .dot {
   width: 8px;

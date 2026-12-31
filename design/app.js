@@ -46,6 +46,26 @@ const palettes = {
   "Красная дюна": { bg: "#ECE7D5", card: "#F4F0E4", raised: "#E2DCC8", text: "#30292A", secondary: "#806055", muted: "#837D75", accent: "#A33633", accentText: "#FFFFFF", scheme: "light" },
 };
 
+const demoProfile = { name: "Алексей", letter: "А", level: 5, exp: 40 };
+
+const demoFinance = {
+  День: { spend: 1840, income: 0, rows: [["Продукты", "Расход", -1500], ["Кофе", "Расход", -280], ["Проезд", "Расход", -60]] },
+  Неделя: { spend: 9620, income: 0, rows: [["Продукты", "Расход", -4200], ["Транспорт", "Расход", -980], ["Кафе", "Расход", -1440], ["Дом", "Расход", -3000]] },
+  Месяц: { spend: 38400, income: 72000, rows: [["Зарплата", "Доход", 72000], ["Продукты", "Расход", -16800], ["Жильё", "Расход", -15000], ["Транспорт", "Расход", -6600]] },
+  Год: { spend: 412000, income: 864000, rows: [["Доход за год", "Доход", 864000], ["Расход за год", "Расход", -412000]] },
+  "Всё время": { spend: 690000, income: 1410000, rows: [["Доход", "Доход", 1410000], ["Расход", "Расход", -690000]] },
+};
+
+const demoHabits = [
+  ["water", "want", "Выпить воду", true],
+  ["warmup", "want", "Зарядка", false],
+  ["read", "want", "Чтение", true],
+  ["sweet", "avoid", "Сладкое вечером", false],
+];
+
+const demoHabitStats = { Неделя: "71%", Месяц: "64%", Год: "58%", "Всё время": "61%" };
+const demoSportStats = { День: "1", Неделя: "4", Месяц: "16", Год: "140", "Всё время": "210" };
+
 const state = {
   screen: "auth",
   period: "День",
@@ -53,9 +73,12 @@ const state = {
   logout: false,
   selected: null,
   openTo: "",
-  checks: {},
+  checks: Object.fromEntries(demoHabits.map(([id, , , on]) => [id, on])),
   comments: loadComments(),
 };
+
+const startScreen = new URLSearchParams(location.search).get("screen");
+if (screens[startScreen]) state.screen = startScreen;
 
 const viewport = document.getElementById("viewport");
 const logoutLayer = document.getElementById("logout-layer");
@@ -147,66 +170,89 @@ function renderAuth() {
   </div>`;
 }
 
+function money(value) {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return `${sign}${Math.abs(value).toLocaleString("ru-RU")} ₽`;
+}
+
+function habitDone() {
+  return demoHabits.filter(([id]) => state.checks[id]).length;
+}
+
+function habitChecks(group) {
+  return demoHabits
+    .filter(([, kind]) => kind === group)
+    .map(([id, , label]) => `<button type="button" class="check${state.checks[id] ? " is-on" : ""}" data-check="${id}" aria-pressed="${Boolean(state.checks[id])}"><span class="box" aria-hidden="true"></span><span>${label}</span></button>`)
+    .join("");
+}
+
 function renderHome() {
+  const day = demoFinance["День"];
   return `<div class="screen">
     ${block("home-profile", "Профиль", `<div class="profile">
       <div class="grow">
-        <strong>Алексей</strong>
-        <p class="meta">Уровень 1 · 0 exp</p>
+        <strong>${demoProfile.name}</strong>
+        <p class="meta">Уровень ${demoProfile.level} · ${demoProfile.exp} exp</p>
       </div>
-      <div class="avatar" aria-hidden="true">А</div>
+      <div class="avatar" aria-hidden="true">${demoProfile.letter}</div>
     </div>`)}
     ${block("home-stats", "Уровень и exp", `<div class="stat-grid">
-      <div class="stat-tile">${icon("level")}<strong>1</strong><span>Уровень</span></div>
-      <div class="stat-tile">${icon("exp")}<strong>0</strong><span>exp</span></div>
+      <div class="stat-tile">${icon("level")}<strong>${demoProfile.level}</strong><span>Уровень</span></div>
+      <div class="stat-tile">${icon("exp")}<strong>${demoProfile.exp}</strong><span>exp</span></div>
     </div>`)}
-    ${block("home-finance", "Плашка Финансы", rowCard("wallet", "Финансы", "Расходы и доходы", "finance"), "finance")}
-    ${block("home-sport", "Плашка Спорт", rowCard("sport", "Спорт", "Тренировки и уровень", "sport"), "sport")}
-    ${block("home-habits", "Плашка Привычки", rowCard("habits", "Привычки", "Чек-лист дня", "habits"), "habits")}
+    ${block("home-finance", "Плашка Финансы", rowCard("wallet", "Финансы", `Расход за день ${money(-day.spend)}`, "finance"), "finance")}
+    ${block("home-sport", "Плашка Спорт", rowCard("sport", "Спорт", "Сегодня отмечено", "sport"), "sport")}
+    ${block("home-habits", "Плашка Привычки", rowCard("habits", "Привычки", `${habitDone()} из ${demoHabits.length} сегодня`, "habits"), "habits")}
     ${block("home-settings", "Настройки", `<button type="button" class="settings-link" data-go="settings">Настройки</button>`, "settings")}
   </div>`;
 }
 
 function renderFinance() {
+  const demo = demoFinance[state.period];
   return `<div class="screen">
     ${block("finance-title", "Заголовок финансов", `<h2 class="section-title">Финансы</h2>`)}
     ${block("finance-period", "Период статистики", periodBar())}
-    ${block("finance-stats", "Статистика финансов", `<div class="card feature"><p class="card-kicker">Итог за период</p><p class="stat is-empty">—</p><p class="meta">Расходы, доходы и категории</p></div>`)}
-    ${block("finance-list", "Список операций", `<div class="card empty"><p>Операций пока нет</p><p class="meta">Здесь появятся расходы и доходы</p></div>`)}
+    ${block("finance-stats", "Статистика финансов", `<div class="card feature"><p class="card-kicker">Итог за период</p><p class="stat">${money(demo.income - demo.spend)}</p><p class="meta">Расход ${money(-demo.spend)} · доход ${money(demo.income)}</p></div>`)}
+    ${block("finance-list", "Список операций", `<div class="card list">${demo.rows
+      .map(([name, kind, sum]) => `<div class="row"><span class="grow"><strong>${name}</strong><span class="meta">${kind}</span></span><span class="sum${sum > 0 ? " is-in" : ""}">${money(sum)}</span></div>`)
+      .join("")}</div>`)}
   </div>`;
 }
 
 function renderHabits() {
+  const percent = state.period === "День" ? `${Math.round((habitDone() / demoHabits.length) * 100)}%` : demoHabitStats[state.period];
   return `<div class="screen">
     ${block("habits-title", "Заголовок привычек", `<h2 class="section-title">Привычки</h2>`)}
-    ${block("habits-want", "Хочу", `<div class="card">
-      <p class="card-kicker">Хочу</p>
-      <button type="button" class="check${state.checks.want ? " is-on" : ""}" data-check="want" aria-pressed="${Boolean(state.checks.want)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
-    </div>`)}
-    ${block("habits-avoid", "Не хочу", `<div class="card">
-      <p class="card-kicker">Не хочу</p>
-      <button type="button" class="check${state.checks.avoid ? " is-on" : ""}" data-check="avoid" aria-pressed="${Boolean(state.checks.avoid)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
-    </div>`)}
+    ${block("habits-want", "Хочу", `<div class="card"><p class="card-kicker">Хочу</p>${habitChecks("want")}</div>`)}
+    ${block("habits-avoid", "Не хочу", `<div class="card"><p class="card-kicker">Не хочу</p>${habitChecks("avoid")}</div>`)}
     ${block("habits-period", "Период статистики", periodBar())}
-    ${block("habits-stats", "Статистика привычек", `<div class="card feature"><p class="card-kicker">Выполнение за период</p><p class="stat is-empty">—</p></div>`)}
+    ${block("habits-stats", "Статистика привычек", `<div class="card feature"><p class="card-kicker">Выполнение за период</p><p class="stat">${percent}</p></div>`)}
   </div>`;
 }
 
 function renderSport() {
   return `<div class="screen">
     ${block("sport-title", "Заголовок спорта", `<h2 class="section-title">Спорт</h2>`)}
-    ${block("sport-level", "Уровень и exp", `<div class="card feature"><p class="card-kicker">Уровень</p><p class="stat">1</p><p class="meta">0 exp</p><div class="level-rule" aria-hidden="true"><span></span></div></div>`)}
-    ${block("sport-workout", "Ежедневная тренировка", `<div class="card empty"><p class="card-kicker">Сегодня</p><p>Тренировка не отмечена</p></div>`)}
-    ${block("sport-manual", "Отметка вне приложения", `<div class="card"><p class="card-kicker">Вне приложения</p><p>Упражнение, подходы, повторения</p></div>`)}
+    ${block("sport-level", "Уровень и exp", `<div class="card feature"><p class="card-kicker">Уровень</p><p class="stat">${demoProfile.level}</p><p class="meta">${demoProfile.exp} exp</p><div class="level-rule" aria-hidden="true"><span></span></div></div>`)}
+    ${block("sport-workout", "Ежедневная тренировка", `<div class="card list"><p class="card-kicker">Сегодня</p>
+      <div class="row"><span class="grow"><strong>Приседания</strong><span class="meta">3 подхода · 12 повторений</span></span></div>
+      <div class="row"><span class="grow"><strong>Отжимания</strong><span class="meta">3 подхода · 10 повторений</span></span></div>
+    </div>`)}
+    ${block("sport-manual", "Отметка вне приложения", `<div class="card"><p class="card-kicker">Вне приложения</p><p>Подтягивания</p><p class="meta">3 подхода · 8 повторений</p></div>`)}
     ${block("sport-period", "Период статистики", periodBar())}
-    ${block("sport-stats", "Статистика спорта", `<div class="card feature"><p class="card-kicker">За период</p><p class="stat is-empty">—</p></div>`)}
-    ${block("sport-community", "Сообщества и рейтинг", `<div class="card"><p class="card-kicker">Сообщества</p><p>Создание с уровня 5</p><p class="meta">Рейтинг сообщества и общий рейтинг</p></div>`)}
+    ${block("sport-stats", "Статистика спорта", `<div class="card feature"><p class="card-kicker">Тренировки за период</p><p class="stat">${demoSportStats[state.period]}</p></div>`)}
+    ${block("sport-community", "Сообщества и рейтинг", `<div class="card list"><p class="card-kicker">Сообщество Утро</p>
+      <div class="row"><span class="grow"><strong>Алексей</strong><span class="meta">Открытое сообщество</span></span><span>1</span></div>
+      <div class="row"><span class="grow"><strong>Марина</strong><span class="meta">Рейтинг сообщества</span></span><span>2</span></div>
+      <div class="row"><span class="grow"><strong>Общий рейтинг</strong><span class="meta">Все пользователи</span></span><span>4</span></div>
+    </div>`)}
   </div>`;
 }
 
 function renderSettings() {
   return `<div class="screen">
     ${block("settings-title", "Заголовок настроек", `<h2 class="section-title">Настройки</h2>`)}
+    ${block("settings-profile", "Профиль в настройках", `<div class="card profile"><div class="avatar" aria-hidden="true">${demoProfile.letter}</div><div class="grow"><strong>${demoProfile.name}</strong><p class="meta">Уровень ${demoProfile.level} · ${demoProfile.exp} exp</p></div></div>`)}
     ${block("settings-theme", "Выбор темы", `<div class="theme-list">${themes
       .map((theme) => `<button type="button" class="theme${theme === state.theme ? " is-active" : ""}" data-theme-choice="${theme}" aria-pressed="${theme === state.theme}"><span>${theme}</span><span class="meta">${theme === state.theme ? "Выбрана" : ""}</span></button>`)
       .join("")}</div>`)}

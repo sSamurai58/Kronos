@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kronos — референс дизайна</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div>
+        <p class="kicker">Референс дизайна</p>
+        <h1>Kronos</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="theme-toggle" class="ghost">Тёмная</button>
+        <button type="button" id="review-toggle" class="ghost" aria-pressed="true">Правки</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <nav class="screens" aria-label="Экраны">
+        <button type="button" data-screen="auth" class="screen-link is-active">Авторизация</button>
+        <button type="button" data-screen="home" class="screen-link">Главная</button>
+        <button type="button" data-screen="finance" class="screen-link">Финансы</button>
+        <button type="button" data-screen="habits" class="screen-link">Привычки</button>
+        <button type="button" data-screen="sport" class="screen-link">Спорт</button>
+        <button type="button" data-screen="settings" class="screen-link">Настройки</button>
+      </nav>
+
+      <main class="stage">
+        <div class="phone" id="phone">
+          <div class="status"><span>9:41</span><span>Kronos</span></div>
+          <div class="viewport" id="viewport"></div>
+          <div id="tabbar" hidden></div>
+        </div>
+      </main>
+
+      <aside class="review" id="review">
+        <h2>Правка блока</h2>
+        <p class="hint" id="review-hint">Нажмите блок на экране и напишите, что поменять.</p>
+        <div id="review-form" hidden>
+          <p class="block-name" id="block-name"></p>
+          <label class="sr" for="comment">Что поменять</label>
+          <textarea id="comment" rows="5" placeholder="Что поменять в этом блоке"></textarea>
+          <button type="button" id="save-comment" class="primary">Сохранить</button>
+          <button type="button" id="open-block" class="ghost" hidden>Открыть экран</button>
+        </div>
+        <h3>Сохранённые правки</h3>
+        <ul id="comment-list" class="comments"></ul>
+      </aside>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

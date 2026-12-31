@@ -98,6 +98,21 @@ textarea:focus-visible {
   margin-inline: auto;
 }
 
+.screen-auth {
+  position: relative;
+}
+
+.auth-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .block {
   position: relative;
   width: 100%;

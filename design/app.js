@@ -111,15 +111,17 @@ function periodBar() {
 }
 
 function renderAuth() {
-  return `<div class="screen">
+  return `<div class="screen screen-auth">
     ${block("auth-brand", "Название", `<div class="brand"><h1>Kronos</h1><p class="brand-line">Финансы, тренировки и привычки</p></div>`)}
-    ${block("auth-main", "Основные способы входа", `<div class="stack">
-      <button type="button" class="auth-btn auth-apple" data-go="home">Войти через Apple</button>
-      <button type="button" class="auth-btn auth-google" data-go="home">Войти через Google</button>
-      <button type="button" class="auth-btn auth-vk" data-go="home">Войти через VK</button>
-      <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
-    </div>`)}
-    ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn">Войти по почте или номеру телефона</button>`)}
+    <div class="auth-actions">
+      ${block("auth-main", "Основные способы входа", `<div class="stack">
+        <button type="button" class="auth-btn auth-apple" data-go="home">Войти через Apple</button>
+        <button type="button" class="auth-btn auth-google" data-go="home">Войти через Google</button>
+        <button type="button" class="auth-btn auth-vk" data-go="home">Войти через VK</button>
+        <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
+      </div>`)}
+      ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn">Войти по почте или номеру телефона</button>`)}
+    </div>
   </div>`;
 }
 

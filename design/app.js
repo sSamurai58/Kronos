@@ -91,6 +91,28 @@ function block(id, title, html, open) {
   return `<section class="block" data-block="${id}" data-title="${title}"${target}>${html}</section>`;
 }
 
+const icons = {
+  user: '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c1.4-3 3.6-4.5 6.5-4.5S17.1 16 18.5 19"/>',
+  wallet: '<rect x="3.5" y="7" width="17" height="12" rx="2"/><path d="M3.5 10h17"/><path d="M16 14.5h2.5"/>',
+  sport: '<path d="M7 9v6M17 9v6M4.5 10.5v3M19.5 10.5v3M7 12h10"/>',
+  habits: '<path d="M8 7h11M8 12h11M8 17h11"/><path d="M4.5 7.2l1 1 2-2M4.5 12.2l1 1 2-2M4.5 17.2l1 1 2-2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/>',
+  level: '<path d="M12 4.5l2.1 4.3 4.7.7-3.4 3.3.8 4.7L12 15.8 7.8 17.5l.8-4.7L5.2 9.5l4.7-.7z"/>',
+  exp: '<path d="M12 20V9"/><path d="M7.5 13.5L12 9l4.5 4.5"/>',
+};
+
+function icon(name) {
+  return `<span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg></span>`;
+}
+
+function chevron() {
+  return `<span class="chevron" aria-hidden="true"></span>`;
+}
+
+function rowCard(iconName, title, subtitle, go) {
+  return `<button type="button" class="row-card" data-go="${go}">${icon(iconName)}<span class="grow"><strong>${title}</strong><span>${subtitle}</span></span>${chevron()}</button>`;
+}
+
 function nav(active) {
   const items = [
     ["home", "Главная"],
@@ -120,7 +142,7 @@ function renderAuth() {
         <button type="button" class="auth-btn auth-vk" data-go="home">Войти через VK</button>
         <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
       </div>`)}
-      ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn">Войти по почте или номеру телефона</button>`)}
+      ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn auth-reserve">Войти по почте или номеру телефона</button>`)}
     </div>
   </div>`;
 }
@@ -128,16 +150,19 @@ function renderAuth() {
 function renderHome() {
   return `<div class="screen">
     ${block("home-profile", "Профиль", `<div class="profile">
-      <div class="avatar" aria-hidden="true">А</div>
       <div class="grow">
         <strong>Алексей</strong>
         <p class="meta">Уровень 1 · 0 exp</p>
-        <div class="level-rule" aria-hidden="true"><span></span></div>
       </div>
+      <div class="avatar" aria-hidden="true">А</div>
     </div>`)}
-    ${block("home-finance", "Плашка Финансы", `<button type="button" class="plate" data-go="finance"><strong>Финансы</strong><span>Расходы и доходы</span></button>`, "finance")}
-    ${block("home-sport", "Плашка Спорт", `<button type="button" class="plate" data-go="sport"><strong>Спорт</strong><span>Тренировки и уровень</span></button>`, "sport")}
-    ${block("home-habits", "Плашка Привычки", `<button type="button" class="plate" data-go="habits"><strong>Привычки</strong><span>Чек-лист дня</span></button>`, "habits")}
+    ${block("home-stats", "Уровень и exp", `<div class="stat-grid">
+      <div class="stat-tile">${icon("level")}<strong>1</strong><span>Уровень</span></div>
+      <div class="stat-tile">${icon("exp")}<strong>0</strong><span>exp</span></div>
+    </div>`)}
+    ${block("home-finance", "Плашка Финансы", rowCard("wallet", "Финансы", "Расходы и доходы", "finance"), "finance")}
+    ${block("home-sport", "Плашка Спорт", rowCard("sport", "Спорт", "Тренировки и уровень", "sport"), "sport")}
+    ${block("home-habits", "Плашка Привычки", rowCard("habits", "Привычки", "Чек-лист дня", "habits"), "habits")}
     ${block("home-settings", "Настройки", `<button type="button" class="settings-link" data-go="settings">Настройки</button>`, "settings")}
   </div>`;
 }
@@ -146,7 +171,7 @@ function renderFinance() {
   return `<div class="screen">
     ${block("finance-title", "Заголовок финансов", `<h2 class="section-title">Финансы</h2>`)}
     ${block("finance-period", "Период статистики", periodBar())}
-    ${block("finance-stats", "Статистика финансов", `<div class="card"><p class="meta">Итог за период</p><p class="stat">—</p><p class="meta">Расходы, доходы и категории</p></div>`)}
+    ${block("finance-stats", "Статистика финансов", `<div class="card feature"><p class="card-kicker">Итог за период</p><p class="stat is-empty">—</p><p class="meta">Расходы, доходы и категории</p></div>`)}
     ${block("finance-list", "Список операций", `<div class="card empty"><p>Операций пока нет</p><p class="meta">Здесь появятся расходы и доходы</p></div>`)}
   </div>`;
 }
@@ -155,27 +180,27 @@ function renderHabits() {
   return `<div class="screen">
     ${block("habits-title", "Заголовок привычек", `<h2 class="section-title">Привычки</h2>`)}
     ${block("habits-want", "Хочу", `<div class="card">
-      <p class="meta">Хочу</p>
+      <p class="card-kicker">Хочу</p>
       <button type="button" class="check${state.checks.want ? " is-on" : ""}" data-check="want" aria-pressed="${Boolean(state.checks.want)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
     </div>`)}
     ${block("habits-avoid", "Не хочу", `<div class="card">
-      <p class="meta">Не хочу</p>
+      <p class="card-kicker">Не хочу</p>
       <button type="button" class="check${state.checks.avoid ? " is-on" : ""}" data-check="avoid" aria-pressed="${Boolean(state.checks.avoid)}"><span class="box" aria-hidden="true"></span><span>Привычка не добавлена</span></button>
     </div>`)}
     ${block("habits-period", "Период статистики", periodBar())}
-    ${block("habits-stats", "Статистика привычек", `<div class="card"><p class="meta">Выполнение за период</p><p class="stat">—</p></div>`)}
+    ${block("habits-stats", "Статистика привычек", `<div class="card feature"><p class="card-kicker">Выполнение за период</p><p class="stat is-empty">—</p></div>`)}
   </div>`;
 }
 
 function renderSport() {
   return `<div class="screen">
     ${block("sport-title", "Заголовок спорта", `<h2 class="section-title">Спорт</h2>`)}
-    ${block("sport-level", "Уровень и exp", `<div class="card"><p class="meta">Уровень 1</p><p class="stat">0 exp</p><div class="level-rule" aria-hidden="true"><span></span></div></div>`)}
-    ${block("sport-workout", "Ежедневная тренировка", `<div class="card empty"><p class="meta">Сегодня</p><p>Тренировка не отмечена</p></div>`)}
-    ${block("sport-manual", "Отметка вне приложения", `<div class="card"><p class="meta">Вне приложения</p><p>Упражнение, подходы, повторения</p></div>`)}
+    ${block("sport-level", "Уровень и exp", `<div class="card feature"><p class="card-kicker">Уровень</p><p class="stat">1</p><p class="meta">0 exp</p><div class="level-rule" aria-hidden="true"><span></span></div></div>`)}
+    ${block("sport-workout", "Ежедневная тренировка", `<div class="card empty"><p class="card-kicker">Сегодня</p><p>Тренировка не отмечена</p></div>`)}
+    ${block("sport-manual", "Отметка вне приложения", `<div class="card"><p class="card-kicker">Вне приложения</p><p>Упражнение, подходы, повторения</p></div>`)}
     ${block("sport-period", "Период статистики", periodBar())}
-    ${block("sport-stats", "Статистика спорта", `<div class="card"><p class="meta">За период</p><p class="stat">—</p></div>`)}
-    ${block("sport-community", "Сообщества и рейтинг", `<div class="card"><p class="meta">Сообщества</p><p>Создание с уровня 5</p><p class="meta">Рейтинг сообщества и общий рейтинг</p></div>`)}
+    ${block("sport-stats", "Статистика спорта", `<div class="card feature"><p class="card-kicker">За период</p><p class="stat is-empty">—</p></div>`)}
+    ${block("sport-community", "Сообщества и рейтинг", `<div class="card"><p class="card-kicker">Сообщества</p><p>Создание с уровня 5</p><p class="meta">Рейтинг сообщества и общий рейтинг</p></div>`)}
   </div>`;
 }
 
@@ -199,7 +224,7 @@ const renderers = {
 };
 
 function clearPalette() {
-  ["--bg", "--card", "--raised", "--text", "--secondary", "--muted", "--line", "--accent", "--accent-text", "--focus", "--stage"].forEach((name) => {
+  ["--bg", "--card", "--raised", "--text", "--secondary", "--muted", "--line", "--accent", "--accent-text", "--focus", "--stage", "--tile"].forEach((name) => {
     root.style.removeProperty(name);
   });
   root.style.colorScheme = "";
@@ -221,9 +246,10 @@ function applyTheme() {
     root.style.setProperty("--text", palette.text);
     root.style.setProperty("--secondary", palette.secondary);
     root.style.setProperty("--muted", palette.muted);
-    root.style.setProperty("--line", palette.scheme === "dark" ? "rgba(255,255,255,0.1)" : "rgba(23,23,23,0.1)");
+    root.style.setProperty("--line", `color-mix(in srgb, ${palette.accent} 55%, transparent)`);
     root.style.setProperty("--accent", palette.accent);
     root.style.setProperty("--accent-text", palette.accentText);
+    root.style.setProperty("--tile", `color-mix(in srgb, ${palette.accent} 16%, transparent)`);
     root.style.setProperty("--focus", palette.accent);
     root.style.setProperty("--stage", palette.scheme === "dark" ? "#0a0a0a" : "#111111");
     return;
@@ -263,7 +289,7 @@ function render() {
     logoutLayer.innerHTML = `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода" role="dialog" aria-modal="true" aria-labelledby="logout-title">
       <p id="logout-title">Выйти из аккаунта?</p>
       <div class="stack" style="margin-top:12px">
-        <button type="button" class="danger" data-go="auth">Выйти</button>
+        <button type="button" class="primary" data-go="auth">Выйти</button>
         <button type="button" class="ghost" data-logout-cancel>Отмена</button>
       </div>
     </div>`;

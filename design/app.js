@@ -58,6 +58,7 @@ const state = {
 };
 
 const viewport = document.getElementById("viewport");
+const logoutLayer = document.getElementById("logout-layer");
 const sheet = document.getElementById("sheet");
 const blockName = document.getElementById("block-name");
 const commentInput = document.getElementById("comment");
@@ -181,22 +182,12 @@ function renderSport() {
 }
 
 function renderSettings() {
-  const logout = state.logout
-    ? `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода" role="dialog" aria-labelledby="logout-title">
-        <p id="logout-title">Выйти из аккаунта?</p>
-        <div class="stack" style="margin-top:12px">
-          <button type="button" class="danger" data-go="auth">Выйти</button>
-          <button type="button" class="ghost" data-logout-cancel>Отмена</button>
-        </div>
-      </div>`
-    : "";
   return `<div class="screen">
     ${block("settings-title", "Заголовок настроек", `<h2 class="section-title">Настройки</h2>`)}
     ${block("settings-theme", "Выбор темы", `<div class="theme-list">${themes
       .map((theme) => `<button type="button" class="theme${theme === state.theme ? " is-active" : ""}" data-theme-choice="${theme}" aria-pressed="${theme === state.theme}"><span>${theme}</span><span class="meta">${theme === state.theme ? "Выбрана" : ""}</span></button>`)
       .join("")}</div>`)}
     ${block("settings-logout", "Выход", `<button type="button" class="danger" data-logout>Выйти</button>`)}
-    ${logout}
   </div>`;
 }
 
@@ -213,13 +204,19 @@ function clearPalette() {
   ["--bg", "--card", "--raised", "--text", "--secondary", "--muted", "--line", "--accent", "--accent-text", "--focus", "--stage"].forEach((name) => {
     root.style.removeProperty(name);
   });
+  root.style.colorScheme = "";
+}
+
+function followScheme(scheme) {
+  root.dataset.theme = scheme;
+  root.style.colorScheme = scheme;
 }
 
 function applyTheme() {
   clearPalette();
   const palette = palettes[state.theme];
   if (palette) {
-    root.dataset.theme = palette.scheme;
+    followScheme(palette.scheme);
     root.style.setProperty("--bg", palette.bg);
     root.style.setProperty("--card", palette.card);
     root.style.setProperty("--raised", palette.raised);
@@ -231,22 +228,17 @@ function applyTheme() {
     root.style.setProperty("--accent-text", palette.accentText);
     root.style.setProperty("--focus", palette.accent);
     root.style.setProperty("--stage", palette.scheme === "dark" ? "#0a0a0a" : "#111111");
-    root.style.colorScheme = palette.scheme;
     return;
   }
   if (state.theme === "Светлая") {
-    root.dataset.theme = "light";
+    followScheme("light");
     return;
   }
   if (state.theme === "Тёмная") {
-    root.dataset.theme = "dark";
+    followScheme("dark");
     return;
   }
-  if (state.theme === "Тихий Хром" || state.theme === "Как в системе") {
-    root.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    return;
-  }
-  root.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  followScheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
 function render() {
@@ -262,13 +254,22 @@ function render() {
     tabbar.innerHTML = "";
   }
   applyTheme();
+  if (state.logout && state.screen === "settings") {
+    logoutLayer.hidden = false;
+    logoutLayer.innerHTML = `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+      <p id="logout-title">Выйти из аккаунта?</p>
+      <div class="stack" style="margin-top:12px">
+        <button type="button" class="danger" data-go="auth">Выйти</button>
+        <button type="button" class="ghost" data-logout-cancel>Отмена</button>
+      </div>
+    </div>`;
+  } else {
+    logoutLayer.hidden = true;
+    logoutLayer.innerHTML = "";
+  }
   if (state.selected) {
     const selected = document.querySelector(`[data-block="${state.selected}"]`);
     if (selected) selected.classList.add("is-selected");
-  }
-  if (state.logout) {
-    const cancel = viewport.querySelector("[data-logout-cancel]");
-    if (cancel) cancel.scrollIntoView({ block: "center" });
   }
 }
 
@@ -358,11 +359,21 @@ document.getElementById("phone").addEventListener("click", (event) => {
     const key = check.dataset.check;
     state.checks[key] = !state.checks[key];
   }
-  if (target.closest("[data-logout]")) state.logout = true;
-  if (target.closest("[data-logout-cancel]")) state.logout = false;
+  if (target.closest("[data-logout]") || target.closest("[data-logout-cancel]")) {
+    state.logout = Boolean(target.closest("[data-logout]"));
+    render();
+    const logoutBlock = document.querySelector('[data-block="settings-logout"]');
+    if (state.logout) closeSheet();
+    else if (logoutBlock) selectBlock(logoutBlock, "");
+    return;
+  }
+  if (node.dataset.block === "settings-logout-confirm") {
+    if (goTarget && goTarget.dataset.go === "auth") go("auth");
+    return;
+  }
 
   const openTo = goTarget ? goTarget.dataset.go : node.dataset.open || "";
-  if (period || theme || check || target.closest("[data-logout]") || target.closest("[data-logout-cancel]")) {
+  if (period || theme || check) {
     const selectedId = node.dataset.block;
     const title = node.dataset.title;
     render();

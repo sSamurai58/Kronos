@@ -403,11 +403,26 @@ h1, h2, h3, p { margin: 0; }
 .sheet-layer {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: rgba(0, 0, 0, 0.28);
   display: flex;
   align-items: flex-end;
   padding: 12px;
 }
+
+#logout-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+#logout-layer[hidden] { display: none; }
+
+#logout-layer .sheet { width: 100%; }
 
 .sheet-card {
   width: 100%;

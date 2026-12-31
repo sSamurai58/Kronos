@@ -114,12 +114,14 @@ function renderAuth() {
   return `<div class="screen">
     ${block("auth-brand", "Название", `<div class="brand"><p class="caption">Учёт дня</p><h2>Kronos</h2><p class="meta">Финансы, тренировки и привычки</p></div>`)}
     ${block("auth-main", "Основные способы входа", `<div class="stack">
-      <button type="button" class="auth-btn" data-go="home">Войти через Apple</button>
-      <button type="button" class="auth-btn" data-go="home">Войти через Google</button>
-      <button type="button" class="auth-btn" data-go="home">Войти через VK</button>
-      <button type="button" class="auth-btn" data-go="home">Войти через Telegram</button>
+      <button type="button" class="auth-btn primary" data-go="home">Войти через Apple</button>
+      <div class="group">
+        <button type="button" class="auth-btn" data-go="home">Войти через Google</button>
+        <button type="button" class="auth-btn" data-go="home">Войти через VK</button>
+        <button type="button" class="auth-btn" data-go="home">Войти через Telegram</button>
+      </div>
     </div>`)}
-    ${block("auth-reserve", "Резервный вход", `<div class="stack">
+    ${block("auth-reserve", "Резервный вход", `<div class="group">
       <button type="button" class="auth-btn">Email</button>
       <button type="button" class="auth-btn">Номер телефона</button>
     </div>`)}
@@ -241,6 +243,11 @@ function applyTheme() {
   followScheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
+function syncThemeColor() {
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+}
+
 function render() {
   viewport.scrollTop = 0;
   viewport.innerHTML = renderers[state.screen]();
@@ -254,6 +261,7 @@ function render() {
     tabbar.innerHTML = "";
   }
   applyTheme();
+  syncThemeColor();
   if (state.logout && state.screen === "settings") {
     logoutLayer.hidden = false;
     logoutLayer.innerHTML = `<div class="sheet block" data-block="settings-logout-confirm" data-title="Подтверждение выхода" role="dialog" aria-modal="true" aria-labelledby="logout-title">
@@ -389,7 +397,10 @@ document.getElementById("phone").addEventListener("click", (event) => {
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (state.theme === "Как в системе" || state.theme === "Тихий Хром") applyTheme();
+  if (state.theme === "Как в системе" || state.theme === "Тихий Хром") {
+    applyTheme();
+    syncThemeColor();
+  }
 });
 
 applyTheme();

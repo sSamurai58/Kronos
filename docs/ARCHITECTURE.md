@@ -30,4 +30,4 @@ kronos/
 └── README.md               описание репозитория
 ```
 
-Скилл Frontend Design берётся из `https://github.com/AkyRayy/Frontend-Design-SKILLS-for-AI`. В репозиторий он не копируется. Для вёрстки действуют только правила из DESIGN.
+Скилл Frontend Design берётся из `https://github.com/AkyRayy/Frontend-Design-SKILLS-for-AI`. Скиллы движения и телефона берутся из `https://github.com/emilkowalski/skills`, `https://github.com/rshankras/claude-code-apple-skills`, `https://github.com/wondelai/skills/tree/main/hooked-ux` и `https://github.com/VoltAgent/awesome-design-md`. В репозиторий они не копируются. Для вёрстки действуют только правила из DESIGN.

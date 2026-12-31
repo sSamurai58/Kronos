@@ -137,7 +137,7 @@ function renderAuth() {
         <button type="button" class="auth-btn auth-vk" data-go="home">Войти через VK</button>
         <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
       </div>`)}
-      ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn auth-reserve">Войти по почте или номеру телефона</button>`)}
+      ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn auth-reserve" data-go="home">Войти по почте или номеру телефона</button>`)}
     </div>
   </div>`;
 }

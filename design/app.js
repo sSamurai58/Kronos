@@ -120,7 +120,6 @@ function renderAuth() {
       <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
     </div>`)}
     ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn">Войти по почте или номеру телефона</button>`)}
-    ${block("auth-note", "Условие входа", `<p class="meta">Вход доступен при наличии интернета</p>`)}
   </div>`;
 }
 

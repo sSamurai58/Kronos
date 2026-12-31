@@ -112,7 +112,7 @@ function periodBar() {
 
 function renderAuth() {
   return `<div class="screen">
-    ${block("auth-brand", "Название", `<div class="brand"><p class="caption">Учёт дня</p><h2>Kronos</h2><p class="meta">Финансы, тренировки и привычки</p></div>`)}
+    ${block("auth-brand", "Название", `<div class="brand"><h1>Kronos</h1><p class="brand-line">Финансы, тренировки и привычки</p></div>`)}
     ${block("auth-main", "Основные способы входа", `<div class="stack">
       <button type="button" class="auth-btn auth-apple" data-go="home">Войти через Apple</button>
       <button type="button" class="auth-btn auth-google" data-go="home">Войти через Google</button>

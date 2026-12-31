@@ -114,17 +114,12 @@ function renderAuth() {
   return `<div class="screen">
     ${block("auth-brand", "Название", `<div class="brand"><p class="caption">Учёт дня</p><h2>Kronos</h2><p class="meta">Финансы, тренировки и привычки</p></div>`)}
     ${block("auth-main", "Основные способы входа", `<div class="stack">
-      <button type="button" class="auth-btn primary" data-go="home">Войти через Apple</button>
-      <div class="group">
-        <button type="button" class="auth-btn" data-go="home">Войти через Google</button>
-        <button type="button" class="auth-btn" data-go="home">Войти через VK</button>
-        <button type="button" class="auth-btn" data-go="home">Войти через Telegram</button>
-      </div>
+      <button type="button" class="auth-btn auth-apple" data-go="home">Войти через Apple</button>
+      <button type="button" class="auth-btn auth-google" data-go="home">Войти через Google</button>
+      <button type="button" class="auth-btn auth-vk" data-go="home">Войти через VK</button>
+      <button type="button" class="auth-btn auth-telegram" data-go="home">Войти через Telegram</button>
     </div>`)}
-    ${block("auth-reserve", "Резервный вход", `<div class="group">
-      <button type="button" class="auth-btn">Email</button>
-      <button type="button" class="auth-btn">Номер телефона</button>
-    </div>`)}
+    ${block("auth-reserve", "Резервный вход", `<button type="button" class="auth-btn">Войти по почте или номеру телефона</button>`)}
     ${block("auth-note", "Условие входа", `<p class="meta">Вход доступен при наличии интернета</p>`)}
   </div>`;
 }

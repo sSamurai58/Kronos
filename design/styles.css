@@ -227,7 +227,8 @@ h1, h2, h3, p { margin: 0; }
   width: 100%;
   min-height: 48px;
   border-radius: 12px;
-  padding: 0 16px;
+  padding: 12px 16px;
+  line-height: 1.25;
 }
 
 .auth-btn, .ghost {
@@ -235,12 +236,26 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--line);
 }
 
-.primary,
-.auth-btn.primary {
+.primary {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
 }
+
+.auth-apple,
+.auth-google,
+.auth-vk,
+.auth-telegram {
+  border: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.auth-apple { background: #000000; }
+html[data-theme="dark"] .auth-apple { background: #ffffff; color: #000000; }
+.auth-google { background: #ffffff; color: #1a73e8; border: 1px solid rgba(23, 23, 23, 0.12); }
+.auth-vk { background: #0066dd; }
+.auth-telegram { background: #167aa8; }
 
 .danger {
   background: transparent;
